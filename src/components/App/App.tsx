@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import {
     AnnouncementNotification,
     AuthenticationRouter,
@@ -17,6 +17,7 @@ import {
     getComputedLanguage,
     getPreLoginPath,
     initializeAuthenticationProd,
+    logout,
     NotificationsUrlKeys,
     PARAM_LANGUAGE,
     PARAM_THEME,
@@ -27,7 +28,7 @@ import {
 } from '@gridsuite/commons-ui';
 import { selectComputedLanguage, selectLanguage, selectTheme } from '../../redux/actions';
 import { AppState } from '../../redux/reducer';
-import { AppsMetadataSrv, ConfigParameters } from '../../services';
+import { AppsMetadataSrv, ConfigParameters, UserAdminSrv } from '../../services';
 import { APP_NAME, COMMON_APP_NAME } from '../../utils/config-params';
 import AppTopBar from './AppTopBar';
 import { useDebugRender } from '../../utils/hooks';
@@ -38,6 +39,7 @@ import { FormattedMessage } from 'react-intl';
 import { MainPaths } from './utils';
 import { Announcements, Groups, Profiles, Users } from '../../pages';
 import HomePage from './HomePage';
+import AccessDenied from './AccessDenied';
 
 export default function App() {
     useDebugRender('app');
@@ -48,6 +50,7 @@ export default function App() {
         (a, b) =>
             a === b || (a?.sub === b?.sub && a?.name === b?.name && a?.email === b?.email && a?.profile === b?.profile)
     );
+    const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
     const updateParams = useCallback(
         (params: ConfigParameters) => {
             console.groupCollapsed('received UI parameters');
@@ -96,6 +99,19 @@ export default function App() {
         }
     }, [userProfile, dispatch, updateParams, snackError]);
 
+    useEffect(() => {
+        if (userProfile === null) {
+            setIsAdmin(null);
+            return;
+        }
+        UserAdminSrv.fetchIsUserAdmin(userProfile.sub)
+            .then((result) => setIsAdmin(result))
+            .catch((error) => {
+                snackWithFallback(snackError, error, { headerId: 'adminRightsCheckError' });
+                setIsAdmin(false);
+            });
+    }, [userProfile, snackError]);
+
     const signInCallbackError = useSelector((state: AppState) => state.signInCallbackError);
     const authenticationRouterError = useSelector((state: AppState) => state.authenticationRouterError);
     const showAuthenticationRouterLogin = useSelector((state: AppState) => state.showAuthenticationRouterLogin);
@@ -141,7 +157,7 @@ export default function App() {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw' }}>
-            <AppTopBar userManagerInstance={userManager.instance} />
+            <AppTopBar userManagerInstance={userManager.instance} showTabs={isAdmin === true} />
             <AnnouncementNotification userProfile={userProfile} />
             <Box component="main" sx={{ display: 'flex', flexGrow: 1, minHeight: 0, width: '100%' }}>
                 <CardErrorBoundary>
@@ -151,7 +167,18 @@ export default function App() {
                             flexGrow: 1,
                         }}
                     >
-                        {userProfile !== null ? (
+                        {userProfile !== null && isAdmin === null && (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+                                <CircularProgress />
+                            </Box>
+                        )}
+                        {userProfile !== null && isAdmin === false && (
+                            <AccessDenied
+                                userName={userProfile.name}
+                                onLogoutClick={() => logout(dispatch, userManager.instance)}
+                            />
+                        )}
+                        {userProfile !== null && isAdmin === true && (
                             <Routes>
                                 <Route path={'/'} element={<HomePage />} />
                                 <Route path={`/${MainPaths.users}`} element={<Users />} />
@@ -171,7 +198,8 @@ export default function App() {
                                     element={<PageNotFound message={<FormattedMessage id="PageNotFound" />} />}
                                 />
                             </Routes>
-                        ) : (
+                        )}
+                        {userProfile === null && (
                             <AuthenticationRouter
                                 userManager={userManager}
                                 signInCallbackError={signInCallbackError}
