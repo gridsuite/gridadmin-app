@@ -91,9 +91,10 @@ const tabs = new Map<MainPaths, ReactElement>([
 
 type AppTopBarProps = {
     userManagerInstance: UserManagerState['instance'];
+    showTabs: boolean;
 };
 
-export default function AppTopBar({ userManagerInstance }: Readonly<AppTopBarProps>) {
+export default function AppTopBar({ userManagerInstance, showTabs }: Readonly<AppTopBarProps>) {
     const theme = useTheme();
     const dispatch = useDispatch<AppDispatch>();
     const userProfile = useSelector(
@@ -146,7 +147,7 @@ export default function AppTopBar({ userManagerInstance }: Readonly<AppTopBarPro
                 scrollButtons="auto"
                 aria-label="Main navigation menu"
                 sx={{
-                    visibility: !userProfile ? 'hidden' : undefined,
+                    visibility: !showTabs ? 'hidden' : undefined,
                     flexGrow: 1,
                 }}
                 value={tabValue}
