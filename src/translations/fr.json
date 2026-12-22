@@ -14,7 +14,7 @@
 
     "accessDenied.title": "Accès non autorisé",
     "accessDenied.message": "L'utilisateur {userName} n'a pas les droits administrateur nécessaires pour accéder à GridAdmin.",
-    "accessDenied.logout": "Se déconnecter",
+    "accessDenied.retryLogin": "Retenter la connexion",
 
     "appBar.tabs.users": "Utilisateurs",
     "appBar.tabs.profiles": "Profils",

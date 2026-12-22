@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
 import {
     AnnouncementNotification,
     AuthenticationRouter,
@@ -28,7 +28,7 @@ import {
 } from '@gridsuite/commons-ui';
 import { selectComputedLanguage, selectLanguage, selectTheme } from '../../redux/actions';
 import { AppState } from '../../redux/reducer';
-import { AppsMetadataSrv, ConfigParameters, UserAdminSrv } from '../../services';
+import { AppsMetadataSrv, ConfigParameters } from '../../services';
 import { APP_NAME, COMMON_APP_NAME } from '../../utils/config-params';
 import AppTopBar from './AppTopBar';
 import { useDebugRender } from '../../utils/hooks';
@@ -40,6 +40,7 @@ import { MainPaths } from './utils';
 import { Announcements, Groups, Profiles, Users } from '../../pages';
 import HomePage from './HomePage';
 import AccessDenied from './AccessDenied';
+import AdminRightsCheck from './AdminRightsCheck';
 
 export default function App() {
     useDebugRender('app');
@@ -100,17 +101,9 @@ export default function App() {
     }, [userProfile, dispatch, updateParams, snackError]);
 
     useEffect(() => {
-        if (userProfile === null) {
-            setIsAdmin(null);
-            return;
-        }
-        UserAdminSrv.fetchIsUserAdmin(userProfile.sub)
-            .then((result) => setIsAdmin(result))
-            .catch((error) => {
-                snackWithFallback(snackError, error, { headerId: 'adminRightsCheckError' });
-                setIsAdmin(false);
-            });
-    }, [userProfile, snackError]);
+        // the rights must be checked again when the user changes
+        setIsAdmin(null);
+    }, [userProfile]);
 
     const signInCallbackError = useSelector((state: AppState) => state.signInCallbackError);
     const authenticationRouterError = useSelector((state: AppState) => state.authenticationRouterError);
@@ -160,22 +153,20 @@ export default function App() {
             <AppTopBar userManagerInstance={userManager.instance} showTabs={isAdmin === true} />
             <AnnouncementNotification userProfile={userProfile} />
             <Box component="main" sx={{ display: 'flex', flexGrow: 1, minHeight: 0, width: '100%' }}>
-                <CardErrorBoundary>
-                    <div
-                        className="singlestretch-parent"
-                        style={{
-                            flexGrow: 1,
-                        }}
-                    >
+                <div
+                    className="singlestretch-parent"
+                    style={{
+                        flexGrow: 1,
+                    }}
+                >
+                    <CardErrorBoundary>
                         {userProfile !== null && isAdmin === null && (
-                            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
-                                <CircularProgress />
-                            </Box>
+                            <AdminRightsCheck sub={userProfile.sub} onChecked={setIsAdmin} />
                         )}
                         {userProfile !== null && isAdmin === false && (
                             <AccessDenied
                                 userName={userProfile.name}
-                                onLogoutClick={() => logout(dispatch, userManager.instance)}
+                                onRetryLoginClick={() => logout(dispatch, userManager.instance)}
                             />
                         )}
                         {userProfile !== null && isAdmin === true && (
@@ -210,8 +201,8 @@ export default function App() {
                                 location={location}
                             />
                         )}
-                    </div>
-                </CardErrorBoundary>
+                    </CardErrorBoundary>
+                </div>
             </Box>
         </Box>
     );

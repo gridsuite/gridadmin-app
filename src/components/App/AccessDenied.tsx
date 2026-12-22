@@ -12,18 +12,21 @@ import { type MuiStyles } from '@gridsuite/commons-ui';
 const styles = {
     container: {
         marginTop: '70px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
     },
-    logoutButton: {
+    retryLoginButton: {
         marginTop: '16px',
     },
 } as const as MuiStyles;
 
 type AccessDeniedProps = {
     userName?: string;
-    onLogoutClick: () => void;
+    onRetryLoginClick: () => void;
 };
 
-export default function AccessDenied({ userName, onLogoutClick }: Readonly<AccessDeniedProps>) {
+export default function AccessDenied({ userName, onRetryLoginClick }: Readonly<AccessDeniedProps>) {
     return (
         <Container maxWidth="sm" sx={styles.container}>
             <Alert severity="warning">
@@ -32,8 +35,8 @@ export default function AccessDenied({ userName, onLogoutClick }: Readonly<Acces
                 </AlertTitle>
                 <FormattedMessage id="accessDenied.message" values={{ userName }} />
             </Alert>
-            <Button variant="contained" sx={styles.logoutButton} onClick={onLogoutClick}>
-                <FormattedMessage id="accessDenied.logout" />
+            <Button variant="contained" sx={styles.retryLoginButton} onClick={onRetryLoginClick}>
+                <FormattedMessage id="accessDenied.retryLogin" />
             </Button>
         </Container>
     );
