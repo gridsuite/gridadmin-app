@@ -16,7 +16,7 @@
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
-        "@gridsuite/commons-ui": "0.317.0",
+        "@gridsuite/commons-ui": "0.348.0",
         "@hookform/resolvers": "^4.1.3",
         "@mui/icons-material": "^9.4.0",
         "@mui/lab": "^9.0.0-beta.9",
@@ -103,10 +103,5 @@
         "vite-plugin-checker": "^0.11.0",
         "vite-plugin-svgr": "^4.5.0",
         "vite-tsconfig-paths": "^5.1.4"
-    },
-    "overrides": {
-        "mui-nested-menu": {
-            "@mui/material": ">=5.0.0"
-        }
     }
 }
