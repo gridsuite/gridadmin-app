@@ -10,9 +10,14 @@ import { Box, CircularProgress } from '@mui/material';
 import { useIntl } from 'react-intl';
 import { UserAdminSrv } from '../../services';
 
+export type AdminCheckResult = {
+    sub: string;
+    isAdmin: boolean;
+};
+
 type AdminRightsCheckProps = {
     sub: string;
-    onChecked: (isAdmin: boolean) => void;
+    onChecked: (result: AdminCheckResult) => void;
 };
 
 export default function AdminRightsCheck({ sub, onChecked }: Readonly<AdminRightsCheckProps>) {
@@ -25,7 +30,7 @@ export default function AdminRightsCheck({ sub, onChecked }: Readonly<AdminRight
         UserAdminSrv.fetchIsUserAdmin(sub)
             .then((isAdmin) => {
                 if (!ignoreResult) {
-                    onChecked(isAdmin);
+                    onChecked({ sub, isAdmin });
                 }
             })
             .catch((reason) => {

@@ -39,7 +39,7 @@ export function formatFullName(firstName?: string, lastName?: string): string {
 
 export function fetchIsUserAdmin(sub: string): Promise<boolean> {
     console.debug(`Checking if user "${sub}" is admin...`);
-    return backendFetch(`${USER_ADMIN_URL}/users/${sub}/isAdmin`, { method: 'head' })
+    return backendFetch(`${USER_ADMIN_URL}/users/${safeEncodeURIComponent(sub)}/isAdmin`, { method: 'head' })
         .then(() => true)
         .catch((reason) => {
             if (reason?.status === 403) {

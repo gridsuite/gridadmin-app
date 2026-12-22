@@ -40,7 +40,7 @@ import { MainPaths } from './utils';
 import { Announcements, Groups, Profiles, Users } from '../../pages';
 import HomePage from './HomePage';
 import AccessDenied from './AccessDenied';
-import AdminRightsCheck from './AdminRightsCheck';
+import AdminRightsCheck, { type AdminCheckResult } from './AdminRightsCheck';
 
 export default function App() {
     useDebugRender('app');
@@ -51,7 +51,9 @@ export default function App() {
         (a, b) =>
             a === b || (a?.sub === b?.sub && a?.name === b?.name && a?.email === b?.email && a?.profile === b?.profile)
     );
-    const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+    const [adminCheckResult, setAdminCheckResult] = useState<AdminCheckResult | null>(null);
+    const isAdmin =
+        adminCheckResult !== null && adminCheckResult.sub === userProfile?.sub ? adminCheckResult.isAdmin : null;
     const updateParams = useCallback(
         (params: ConfigParameters) => {
             console.groupCollapsed('received UI parameters');
@@ -99,11 +101,6 @@ export default function App() {
                 .catch((error) => snackWithFallback(snackError, error, { headerId: 'paramsRetrievingError' }));
         }
     }, [userProfile, dispatch, updateParams, snackError]);
-
-    useEffect(() => {
-        // the rights must be checked again when the user changes
-        setIsAdmin(null);
-    }, [userProfile]);
 
     const signInCallbackError = useSelector((state: AppState) => state.signInCallbackError);
     const authenticationRouterError = useSelector((state: AppState) => state.authenticationRouterError);
@@ -161,13 +158,24 @@ export default function App() {
                 >
                     <CardErrorBoundary>
                         {userProfile !== null && isAdmin === null && (
-                            <AdminRightsCheck sub={userProfile.sub} onChecked={setIsAdmin} />
+                            <AdminRightsCheck sub={userProfile.sub} onChecked={setAdminCheckResult} />
                         )}
                         {userProfile !== null && isAdmin === false && (
-                            <AccessDenied
-                                userName={userProfile.name}
-                                onRetryLoginClick={() => logout(dispatch, userManager.instance)}
-                            />
+                            <Routes>
+                                <Route
+                                    path="/logout-callback"
+                                    element={<h1>Error: logout failed; you are still logged in.</h1>}
+                                />
+                                <Route
+                                    path="*"
+                                    element={
+                                        <AccessDenied
+                                            userName={userProfile.name}
+                                            onRetryLoginClick={() => logout(dispatch, userManager.instance)}
+                                        />
+                                    }
+                                />
+                            </Routes>
                         )}
                         {userProfile !== null && isAdmin === true && (
                             <Routes>
