@@ -51,7 +51,7 @@ export default function App() {
         (a, b) =>
             a === b || (a?.sub === b?.sub && a?.name === b?.name && a?.email === b?.email && a?.profile === b?.profile)
     );
-const [adminCheckResult, setAdminCheckResult] = useState<AdminCheckResult | null>(null);
+    const [adminCheckResult, setAdminCheckResult] = useState<AdminCheckResult | null>(null);
     useEffect(() => {
         if (userProfile === null) {
             setAdminCheckResult(null);
