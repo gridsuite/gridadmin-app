@@ -10,6 +10,15 @@
     "paramsChangingError": "Une erreur est survenue lors de la modification des paramètres",
     "paramsRetrievingError": "Une erreur est survenue lors de la récupération des paramètres",
     "userQuotaPositive": "Le quota utilisateur doit être positif",
+    "adminRightsCheckError": "Une erreur est survenue lors de la vérification des droits administrateur",
+
+    "accessDenied.title": "Accès non autorisé",
+    "accessDenied.message": "Vous n'avez pas les droits administrateur nécessaires pour accéder à GridAdmin.",
+    "accessDenied.retryLogin": "Retenter la connexion",
+    "accessDenied.contactSupport": "ou contacter votre support",
+
+    "card_error_boundary/title": "Erreur inattendue :(",
+    "card_error_boundary/content": "Veuillez recharger la page, ou fermer et rouvrir cette application. Pour toute autre demande, nous vous invitons à contacter le support.",
 
     "appBar.tabs.users": "Utilisateurs",
     "appBar.tabs.profiles": "Profils",

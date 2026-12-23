@@ -10,6 +10,15 @@
     "paramsChangingError": "An error occurred when changing the parameters",
     "paramsRetrievingError": "An error occurred while retrieving the parameters",
     "userQuotaPositive": "User quota must be positive",
+    "adminRightsCheckError": "An error occurred while checking administrator rights",
+
+    "accessDenied.title": "Unauthorized access",
+    "accessDenied.message": "You do not have the necessary administrator privileges to access GridAdmin.",
+    "accessDenied.retryLogin": "Try logging in again",
+    "accessDenied.contactSupport": "or contact support",
+
+    "card_error_boundary/title": "Unexpected error :(",
+    "card_error_boundary/content": "Please reload the page, or close and reopen this application. For any other inquiries, please contact support.",
 
     "appBar.tabs.users": "Users",
     "appBar.tabs.profiles": "Profiles",

@@ -37,6 +37,19 @@ export function formatFullName(firstName?: string, lastName?: string): string {
     return `${upperLastName} ${capitalizedFirstName}`.trim();
 }
 
+export function fetchIsUserAdmin(sub: string): Promise<boolean> {
+    console.debug(`Checking if user "${sub}" is admin...`);
+    return backendFetch(`${USER_ADMIN_URL}/users/${safeEncodeURIComponent(sub)}/isAdmin`, { method: 'head' })
+        .then(() => true)
+        .catch((reason) => {
+            if (reason?.status === 403) {
+                return false;
+            }
+            console.error(`Error while checking admin rights : ${reason}`);
+            throw reason;
+        });
+}
+
 export function fetchUsers(): Promise<UserInfos[]> {
     console.debug(`Fetching list of users...`);
     return backendFetchJson(`${USER_ADMIN_URL}/users`, {

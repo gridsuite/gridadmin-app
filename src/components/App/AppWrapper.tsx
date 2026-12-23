@@ -121,22 +121,22 @@ const getMuiTheme = (theme: GsTheme, locale: GsLangUser): Theme => {
 
 const messages: Record<GsLangUser, IntlConfig['messages']> = {
     en: {
-        ...messages_en,
         ...genericValidationEn,
         ...loginEn,
         ...topBarEn,
         ...cardErrorBoundaryEn,
         ...tableEn,
         ...errorsEn,
+        ...messages_en,
     },
     fr: {
-        ...messages_fr,
         ...genericValidationFr,
         ...loginFr,
         ...topBarFr,
         ...cardErrorBoundaryFr,
         ...tableFr,
         ...errorsFr,
+        ...messages_fr,
     },
 };
 

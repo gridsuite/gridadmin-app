@@ -17,6 +17,7 @@ import {
     getComputedLanguage,
     getPreLoginPath,
     initializeAuthenticationProd,
+    logout,
     NotificationsUrlKeys,
     PARAM_LANGUAGE,
     PARAM_THEME,
@@ -38,6 +39,8 @@ import { FormattedMessage } from 'react-intl';
 import { MainPaths } from './utils';
 import { Announcements, Groups, Profiles, Users } from '../../pages';
 import HomePage from './HomePage';
+import AccessDenied from './AccessDenied';
+import AdminRightsCheck, { type AdminCheckResult } from './AdminRightsCheck';
 
 export default function App() {
     useDebugRender('app');
@@ -48,6 +51,14 @@ export default function App() {
         (a, b) =>
             a === b || (a?.sub === b?.sub && a?.name === b?.name && a?.email === b?.email && a?.profile === b?.profile)
     );
+    const [adminCheckResult, setAdminCheckResult] = useState<AdminCheckResult | null>(null);
+    useEffect(() => {
+        if (userProfile === null) {
+            setAdminCheckResult(null);
+        }
+    }, [userProfile]);
+    const isAdmin =
+        adminCheckResult !== null && adminCheckResult.sub === userProfile?.sub ? adminCheckResult.isAdmin : null;
     const updateParams = useCallback(
         (params: ConfigParameters) => {
             console.groupCollapsed('received UI parameters');
@@ -141,17 +152,36 @@ export default function App() {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw' }}>
-            <AppTopBar userManagerInstance={userManager.instance} />
+            <AppTopBar userManagerInstance={userManager.instance} showTabs={isAdmin === true} />
             <AnnouncementNotification userProfile={userProfile} />
             <Box component="main" sx={{ display: 'flex', flexGrow: 1, minHeight: 0, width: '100%' }}>
-                <CardErrorBoundary>
-                    <div
-                        className="singlestretch-parent"
-                        style={{
-                            flexGrow: 1,
-                        }}
-                    >
-                        {userProfile !== null ? (
+                <div
+                    className="singlestretch-parent"
+                    style={{
+                        flexGrow: 1,
+                    }}
+                >
+                    <CardErrorBoundary>
+                        {userProfile !== null && isAdmin === null && (
+                            <AdminRightsCheck sub={userProfile.sub} onChecked={setAdminCheckResult} />
+                        )}
+                        {userProfile !== null && isAdmin === false && (
+                            <Routes>
+                                <Route
+                                    path="/logout-callback"
+                                    element={<h1>Error: logout failed; you are still logged in.</h1>}
+                                />
+                                <Route
+                                    path="*"
+                                    element={
+                                        <AccessDenied
+                                            onRetryLoginClick={() => logout(dispatch, userManager.instance)}
+                                        />
+                                    }
+                                />
+                            </Routes>
+                        )}
+                        {userProfile !== null && isAdmin === true && (
                             <Routes>
                                 <Route path={'/'} element={<HomePage />} />
                                 <Route path={`/${MainPaths.users}`} element={<Users />} />
@@ -171,7 +201,8 @@ export default function App() {
                                     element={<PageNotFound message={<FormattedMessage id="PageNotFound" />} />}
                                 />
                             </Routes>
-                        ) : (
+                        )}
+                        {userProfile === null && (
                             <AuthenticationRouter
                                 userManager={userManager}
                                 signInCallbackError={signInCallbackError}
@@ -182,8 +213,8 @@ export default function App() {
                                 location={location}
                             />
                         )}
-                    </div>
-                </CardErrorBoundary>
+                    </CardErrorBoundary>
+                </div>
             </Box>
         </Box>
     );
