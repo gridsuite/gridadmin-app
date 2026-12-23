@@ -170,7 +170,6 @@ export default function App() {
                                     path="*"
                                     element={
                                         <AccessDenied
-                                            userName={userProfile.name}
                                             onRetryLoginClick={() => logout(dispatch, userManager.instance)}
                                         />
                                     }

@@ -5,7 +5,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Alert, AlertTitle, Button, Container } from '@mui/material';
+import { Alert, AlertTitle, Button, Container, Typography } from '@mui/material';
 import { FormattedMessage } from 'react-intl';
 import { type MuiStyles } from '@gridsuite/commons-ui';
 
@@ -19,25 +19,30 @@ const styles = {
     retryLoginButton: {
         marginTop: '16px',
     },
+    contactSupport: {
+        marginTop: '8px',
+    },
 } as const as MuiStyles;
 
 type AccessDeniedProps = {
-    userName?: string;
     onRetryLoginClick: () => void;
 };
 
-export default function AccessDenied({ userName, onRetryLoginClick }: Readonly<AccessDeniedProps>) {
+export default function AccessDenied({ onRetryLoginClick }: Readonly<AccessDeniedProps>) {
     return (
         <Container maxWidth="sm" sx={styles.container}>
             <Alert severity="warning">
                 <AlertTitle>
                     <FormattedMessage id="accessDenied.title" />
                 </AlertTitle>
-                <FormattedMessage id="accessDenied.message" values={{ userName }} />
+                <FormattedMessage id="accessDenied.message" />
             </Alert>
             <Button variant="contained" sx={styles.retryLoginButton} onClick={onRetryLoginClick}>
                 <FormattedMessage id="accessDenied.retryLogin" />
             </Button>
+            <Typography variant="body2" sx={styles.contactSupport}>
+                <FormattedMessage id="accessDenied.contactSupport" />
+            </Typography>
         </Container>
     );
 }

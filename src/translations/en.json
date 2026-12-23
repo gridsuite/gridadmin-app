@@ -13,8 +13,12 @@
     "adminRightsCheckError": "An error occurred while checking administrator rights",
 
     "accessDenied.title": "Unauthorized access",
-    "accessDenied.message": "The user {userName} does not have the administrator rights required to access GridAdmin.",
+    "accessDenied.message": "You do not have the necessary administrator privileges to access GridAdmin.",
     "accessDenied.retryLogin": "Try logging in again",
+    "accessDenied.contactSupport": "or contact support",
+
+    "card_error_boundary/title": "Unexpected error :(",
+    "card_error_boundary/content": "Please reload the page, or close and reopen this application. For any other inquiries, please contact support.",
 
     "appBar.tabs.users": "Users",
     "appBar.tabs.profiles": "Profiles",
