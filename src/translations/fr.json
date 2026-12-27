@@ -15,6 +15,7 @@
     "accessDenied.title": "Accès non autorisé",
     "accessDenied.message": "Vous n'avez pas les droits administrateur nécessaires pour accéder à GridAdmin.",
     "accessDenied.retryLogin": "Retenter la connexion",
+    "retryLoginError": "Erreur lors de la tentative de connexion",
     "accessDenied.contactSupport": "ou contacter votre support",
 
     "card_error_boundary/title": "Erreur inattendue :(",
