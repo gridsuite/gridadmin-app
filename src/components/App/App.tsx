@@ -150,10 +150,24 @@ export default function App() {
     }, [initialMatchSilentRenewCallbackUrl, dispatch, initialMatchSigninCallbackUrl]);
 
     const handleRetryLogin = useCallback(async () => {
+        const instance = userManager.instance;
+        if (!instance) {
+            return;
+        }
+
         try {
+            const previousUser = await instance.getUser();
             // The stored user must be removed, otherwise it is reloaded on the sign-in callback and the new login is ignored
-            await userManager.instance?.removeUser();
-            await userManager.instance?.signinRedirect({ prompt: 'login' });
+            await instance.removeUser();
+            try {
+                await instance.signinRedirect({ prompt: 'login' });
+            } catch (error) {
+                if (previousUser) {
+                    await instance.storeUser(previousUser);
+                    await instance.getUser();
+                }
+                throw error;
+            }
         } catch (error) {
             snackWithFallback(snackError, error, { headerId: 'retryLoginError' });
         }
