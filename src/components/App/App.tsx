@@ -150,7 +150,7 @@ export default function App() {
     }, [initialMatchSilentRenewCallbackUrl, dispatch, initialMatchSigninCallbackUrl]);
 
     const handleRetryLogin = useCallback(async () => {
-        const instance = userManager.instance;
+        const { instance } = userManager;
         if (!instance) {
             return;
         }
@@ -171,7 +171,7 @@ export default function App() {
         } catch (error) {
             snackWithFallback(snackError, error, { headerId: 'retryLoginError' });
         }
-    }, [userManager.instance, snackError]);
+    }, [userManager, snackError]);
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw' }}>
