@@ -44,13 +44,7 @@ const GroupsTable: FunctionComponent<GroupsTableProps> = (props) => {
         let groupNames = rowsSelection.map((group) => group.name);
         return UserAdminSrv.deleteGroups(groupNames)
             .catch((error) => {
-                if (error.status === 422) {
-                    snackError({
-                        headerId: 'groups.table.integrity.error.delete',
-                    });
-                } else {
-                    snackWithFallback(snackError, error, { headerId: 'groups.table.error.delete' });
-                }
+                snackWithFallback(snackError, error, { headerId: 'groups.table.error.delete' });
             })
             .then(() => props.gridRef?.current?.context?.refresh?.());
     }, [props.gridRef, rowsSelection, snackError]);
