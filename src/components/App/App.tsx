@@ -17,7 +17,6 @@ import {
     getComputedLanguage,
     getPreLoginPath,
     initializeAuthenticationProd,
-    logout,
     NotificationsUrlKeys,
     PARAM_LANGUAGE,
     PARAM_THEME,
@@ -150,6 +149,30 @@ export default function App() {
         // Note: initialMatchSilentRenewCallbackUrl and dispatch don't change
     }, [initialMatchSilentRenewCallbackUrl, dispatch, initialMatchSigninCallbackUrl]);
 
+    const handleRetryLogin = useCallback(async () => {
+        const { instance } = userManager;
+        if (!instance) {
+            return;
+        }
+
+        try {
+            const previousUser = await instance.getUser();
+            // The stored user must be removed, otherwise it is reloaded on the sign-in callback and the new login is ignored
+            await instance.removeUser();
+            try {
+                await instance.signinRedirect({ prompt: 'login' });
+            } catch (error) {
+                if (previousUser) {
+                    await instance.storeUser(previousUser);
+                    await instance.getUser();
+                }
+                throw error;
+            }
+        } catch (error) {
+            snackWithFallback(snackError, error, { headerId: 'retryLoginError' });
+        }
+    }, [userManager, snackError]);
+
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw' }}>
             <AppTopBar userManagerInstance={userManager.instance} showTabs={isAdmin === true} />
@@ -171,14 +194,7 @@ export default function App() {
                                     path="/logout-callback"
                                     element={<h1>Error: logout failed; you are still logged in.</h1>}
                                 />
-                                <Route
-                                    path="*"
-                                    element={
-                                        <AccessDenied
-                                            onRetryLoginClick={() => logout(dispatch, userManager.instance)}
-                                        />
-                                    }
-                                />
+                                <Route path="*" element={<AccessDenied onRetryLoginClick={handleRetryLogin} />} />
                             </Routes>
                         )}
                         {userProfile !== null && isAdmin === true && (

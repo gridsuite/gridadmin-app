@@ -15,6 +15,7 @@
     "accessDenied.title": "Unauthorized access",
     "accessDenied.message": "You do not have the necessary administrator privileges to access GridAdmin.",
     "accessDenied.retryLogin": "Try logging in again",
+    "retryLoginError": "Error while trying to log in",
     "accessDenied.contactSupport": "or contact support",
 
     "card_error_boundary/title": "Unexpected error :(",
